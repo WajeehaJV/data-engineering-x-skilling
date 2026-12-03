@@ -1,7 +1,11 @@
-SELECT COUNT(1) AS january_trips
+SELECT
+    tpep_dropoff_datetime::date AS trip_day,
+    COUNT(1)                    AS trips
 FROM yellow_taxi_trips
 WHERE tpep_dropoff_datetime >= '2021-01-01'
-  AND tpep_dropoff_datetime <  '2021-02-01';
+  AND tpep_dropoff_datetime <  '2021-02-01'
+GROUP BY trip_day
+ORDER BY trip_day;
 
 SELECT
     zpu."Borough",
@@ -18,9 +22,9 @@ SELECT COUNT(1) AS null_passenger_trips
 FROM yellow_taxi_trips
 WHERE passenger_count IS NULL;
 
-SELECT ROUND(AVG(tip_amount)::numeric, 2) AS avg_tip_when_tipped
+SELECT ROUND(AVG(tip_amount)::numeric, 2) AS avg_tip
 FROM yellow_taxi_trips
-WHERE tip_amount > 0;
+WHERE tip_amount IS NOT NULL;
 
 SELECT
     COUNT(*)                          AS all_rows,
