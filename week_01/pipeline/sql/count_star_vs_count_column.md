@@ -6,18 +6,4 @@ Explain in two sentences why `COUNT(*)` and `COUNT(passenger_count)` return diff
 
 ## Answer
 
-`COUNT(*)` counts every row in the table, while `COUNT(passenger_count)` counts only the rows where `passenger_count` is not `NULL`. In `yellow_taxi_trips` that's 1,369,765 versus 1,271,413, and the difference equals the 98,352 trips with a `NULL` `passenger_count`.
-
-## Query
-
-```sql
-SELECT
-    COUNT(*)                          AS all_rows,
-    COUNT(passenger_count)            AS non_null_passenger,
-    COUNT(*) - COUNT(passenger_count) AS null_passenger
-FROM yellow_taxi_trips;
-```
-
-| all_rows | non_null_passenger | null_passenger |
-|---:|---:|---:|
-| 1,369,765 | 1,271,413 | 98,352 |
+COUNT(*) counts every trip in the table, but COUNT(passenger_count) skips any trip where the passenger count was never recorded (left empty, or NULL). Our table has 1,369,765 trips, and 98,352 of them have no passenger count, so the second number comes out lower at 1,271,413.
