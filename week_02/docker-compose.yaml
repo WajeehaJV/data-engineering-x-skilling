@@ -1,0 +1,47 @@
+services:
+  pgdatabase:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB}"
+    volumes:
+      - "instacart_postgres_data:/var/lib/postgresql"
+      # Runs once, on first start with an empty data volume, against POSTGRES_DB
+      - "./raw_orders.sql:/docker-entrypoint-initdb.d/02_raw_orders.sql:ro"
+      - "./orders.sql:/docker-entrypoint-initdb.d/03_orders.sql:ro"
+    ports:
+      - "5433:5432"
+
+  # NY taxi data from week_01, reused through its existing Docker volume.
+  # Don't run this at the same time as week_01's pgdatabase: two Postgres servers
+  # must never use the same data volume at once.
+  taxidatabase:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "ny_taxi"
+    volumes:
+      - "ny_taxi_postgres_data:/var/lib/postgresql"
+    ports:
+      - "5434:5432"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD}"
+    volumes:
+      - "pgadmin_data:/var/lib/pgadmin"
+      - "./sql:/var/lib/pgadmin/storage/admin_admin.com"
+    ports:
+      - "8085:80"
+
+volumes:
+  instacart_postgres_data:
+  pgadmin_data:
+  # Created by week_01's compose; "external" means this compose uses it but never creates or deletes it
+  ny_taxi_postgres_data:
+    external: true
+    name: pipeline_ny_taxi_postgres_data
